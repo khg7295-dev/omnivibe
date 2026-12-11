@@ -1,0 +1,294 @@
+{
+  "experiment_1": {
+    "n_per_scenario": 50,
+    "total_trials": 300,
+    "overall_accuracy_pct": 99.33,
+    "scenarios": {
+      "normal": {
+        "n_trials": 50,
+        "expected_fault": "NORMAL",
+        "gate_pass_rate_pct": 100.0,
+        "gate_block_rate_pct": 0.0,
+        "accuracy_pct": 96.0,
+        "mean_snr_db": 25.09,
+        "mean_vel_rms_mm_s": 0.74,
+        "mean_kurtosis": 1.62,
+        "dominant_zone": "A"
+      },
+      "fault": {
+        "n_trials": 50,
+        "expected_fault": "OUTER_RACE",
+        "gate_pass_rate_pct": 100.0,
+        "gate_block_rate_pct": 0.0,
+        "accuracy_pct": 100.0,
+        "mean_snr_db": 34.98,
+        "mean_vel_rms_mm_s": 6.94,
+        "mean_kurtosis": 3.41,
+        "dominant_zone": "D"
+      },
+      "inner_race": {
+        "n_trials": 50,
+        "expected_fault": "INNER_RACE",
+        "gate_pass_rate_pct": 100.0,
+        "gate_block_rate_pct": 0.0,
+        "accuracy_pct": 100.0,
+        "mean_snr_db": 32.55,
+        "mean_vel_rms_mm_s": 4.205,
+        "mean_kurtosis": 2.35,
+        "dominant_zone": "C"
+      },
+      "noise": {
+        "n_trials": 50,
+        "expected_fault": "NOISE_REJECTED",
+        "gate_pass_rate_pct": 0.0,
+        "gate_block_rate_pct": 100.0,
+        "accuracy_pct": 100.0,
+        "mean_snr_db": -9.82,
+        "mean_vel_rms_mm_s": null,
+        "mean_kurtosis": null,
+        "dominant_zone": "BLOCKED"
+      },
+      "flatline": {
+        "n_trials": 50,
+        "expected_fault": "SENSOR_FAULT",
+        "gate_pass_rate_pct": 0.0,
+        "gate_block_rate_pct": 100.0,
+        "accuracy_pct": 100.0,
+        "mean_snr_db": -10.0,
+        "mean_vel_rms_mm_s": null,
+        "mean_kurtosis": null,
+        "dominant_zone": "BLOCKED"
+      },
+      "clipped": {
+        "n_trials": 50,
+        "expected_fault": "SENSOR_FAULT",
+        "gate_pass_rate_pct": 0.0,
+        "gate_block_rate_pct": 100.0,
+        "accuracy_pct": 100.0,
+        "mean_snr_db": 60.0,
+        "mean_vel_rms_mm_s": null,
+        "mean_kurtosis": null,
+        "dominant_zone": "BLOCKED"
+      }
+    }
+  },
+  "experiment_2": {
+    "total_mc_trials": 500,
+    "trials_per_snr_level": 50,
+    "conformal_alpha": 0.05,
+    "conformal_threshold": 3.1049,
+    "mean_low_snr_block_rate_pct": 100.0,
+    "mean_low_snr_ungated_fpr_pct": 100.0,
+    "mean_low_snr_gated_fpr_pct": 0.0,
+    "mean_clean_gated_fpr_pct": 1.2,
+    "sweep": [
+      {
+        "target_snr_db": 0.0,
+        "mean_estimated_snr_db": -0.06,
+        "gate_pass_rate": 0.0,
+        "gate_block_rate": 1.0,
+        "ungated_fpr": 1.0,
+        "gated_fpr": 0.0
+      },
+      {
+        "target_snr_db": 4.0,
+        "mean_estimated_snr_db": 3.81,
+        "gate_pass_rate": 0.0,
+        "gate_block_rate": 1.0,
+        "ungated_fpr": 1.0,
+        "gated_fpr": 0.0
+      },
+      {
+        "target_snr_db": 8.0,
+        "mean_estimated_snr_db": 7.89,
+        "gate_pass_rate": 0.0,
+        "gate_block_rate": 1.0,
+        "ungated_fpr": 1.0,
+        "gated_fpr": 0.0
+      },
+      {
+        "target_snr_db": 10.0,
+        "mean_estimated_snr_db": 9.88,
+        "gate_pass_rate": 0.0,
+        "gate_block_rate": 1.0,
+        "ungated_fpr": 1.0,
+        "gated_fpr": 0.0
+      },
+      {
+        "target_snr_db": 12.0,
+        "mean_estimated_snr_db": 11.87,
+        "gate_pass_rate": 0.3,
+        "gate_block_rate": 0.7,
+        "ungated_fpr": 0.6,
+        "gated_fpr": 0.14
+      },
+      {
+        "target_snr_db": 14.0,
+        "mean_estimated_snr_db": 13.84,
+        "gate_pass_rate": 1.0,
+        "gate_block_rate": 0.0,
+        "ungated_fpr": 0.06,
+        "gated_fpr": 0.06
+      },
+      {
+        "target_snr_db": 18.0,
+        "mean_estimated_snr_db": 17.91,
+        "gate_pass_rate": 1.0,
+        "gate_block_rate": 0.0,
+        "ungated_fpr": 0.0,
+        "gated_fpr": 0.0
+      },
+      {
+        "target_snr_db": 22.0,
+        "mean_estimated_snr_db": 21.95,
+        "gate_pass_rate": 1.0,
+        "gate_block_rate": 0.0,
+        "ungated_fpr": 0.0,
+        "gated_fpr": 0.0
+      },
+      {
+        "target_snr_db": 28.0,
+        "mean_estimated_snr_db": 27.92,
+        "gate_pass_rate": 1.0,
+        "gate_block_rate": 0.0,
+        "ungated_fpr": 0.0,
+        "gated_fpr": 0.0
+      },
+      {
+        "target_snr_db": 35.0,
+        "mean_estimated_snr_db": 34.97,
+        "gate_pass_rate": 1.0,
+        "gate_block_rate": 0.0,
+        "ungated_fpr": 0.0,
+        "gated_fpr": 0.0
+      }
+    ]
+  },
+  "experiment_3": {
+    "window_samples": 500,
+    "window_duration_ms": 1000.0,
+    "n_runs": 200,
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python_version": "3.12.8",
+    "stages": {
+      "stage1_gate": {
+        "mean_ms": 0.275,
+        "std_ms": 0.094,
+        "p95_ms": 0.45,
+        "p99_ms": 0.638
+      },
+      "stage2_dsp_26d": {
+        "mean_ms": 2.247,
+        "std_ms": 0.672,
+        "p95_ms": 3.459,
+        "p99_ms": 4.592
+      },
+      "stage3_iso20816": {
+        "mean_ms": 0.012,
+        "std_ms": 0.006,
+        "p95_ms": 0.018,
+        "p99_ms": 0.03
+      },
+      "stage4_ai_conformal_xai": {
+        "mean_ms": 12.359,
+        "std_ms": 3.451,
+        "p95_ms": 18.575,
+        "p99_ms": 27.841
+      },
+      "stage5_offline_bom": {
+        "mean_ms": 0.051,
+        "std_ms": 0.015,
+        "p95_ms": 0.071,
+        "p99_ms": 0.108
+      },
+      "end_to_end": {
+        "mean_ms": 14.944,
+        "std_ms": 3.873,
+        "p95_ms": 21.708,
+        "p99_ms": 31.228
+      }
+    },
+    "realtime_headroom_ratio": 66.9,
+    "cpu_duty_cycle_pct": 1.49
+  },
+  "xai_summary": {
+    "conformal_threshold": 6.0592,
+    "normal_score": 0.6655,
+    "outer_race_score": 30765.46,
+    "inner_race_score": 26405.31,
+    "outer_top5": [
+      {
+        "name": "rms_g",
+        "value": 0.46557,
+        "baseline_mean": 0.01444,
+        "z_score": 16373.417,
+        "share_pct": 13.38
+      },
+      {
+        "name": "envelope_rms",
+        "value": 0.65841,
+        "baseline_mean": 0.02042,
+        "z_score": 16371.018,
+        "share_pct": 13.37
+      },
+      {
+        "name": "fft_peak_10",
+        "value": 0.09185,
+        "baseline_mean": 0.00014,
+        "z_score": 14619.611,
+        "share_pct": 11.94
+      },
+      {
+        "name": "fft_peak_9",
+        "value": 0.09189,
+        "baseline_mean": 0.00014,
+        "z_score": 12182.437,
+        "share_pct": 9.95
+      },
+      {
+        "name": "fft_peak_8",
+        "value": 0.09269,
+        "baseline_mean": 0.00015,
+        "z_score": 11644.228,
+        "share_pct": 9.51
+      }
+    ],
+    "inner_top5": [
+      {
+        "name": "rms_g",
+        "value": 0.39759,
+        "baseline_mean": 0.01444,
+        "z_score": 13906.073,
+        "share_pct": 15.12
+      },
+      {
+        "name": "envelope_rms",
+        "value": 0.56227,
+        "baseline_mean": 0.02042,
+        "z_score": 13904.015,
+        "share_pct": 15.11
+      },
+      {
+        "name": "fft_peak_7",
+        "value": 0.11495,
+        "baseline_mean": 0.00016,
+        "z_score": 9706.383,
+        "share_pct": 10.55
+      },
+      {
+        "name": "fft_peak_2",
+        "value": 0.40227,
+        "baseline_mean": 0.01004,
+        "z_score": 9038.36,
+        "share_pct": 9.83
+      },
+      {
+        "name": "fft_peak_1",
+        "value": 0.45921,
+        "baseline_mean": 0.02,
+        "z_score": 9021.65,
+        "share_pct": 9.81
+      }
+    ]
+  }
+}

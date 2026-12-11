@@ -1,0 +1,263 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{cite}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\title{\textbf{OmniVibe-Core: A Deterministic, Zero-API Framework for Real-Time Vibration Diagnostics Combining SNR Quality Gating, Envelope Spectrum Analysis, ISO 20816-3 Evaluation, and Conformal Anomaly Detection}}
+
+\author{
+  \textbf{Hyeongi Kim}\\
+  Department of Mechanical Engineering, Smart Manufacturing Convergence Track\\
+  National Changwon University, Changwon, Republic of Korea\\
+  \texttt{GitHub: https://github.com/khg7295-dev/omnivibe-core}
+}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Small and medium-sized manufacturing enterprises (SMEs) face persistent barriers to adopting predictive maintenance (PHM) for rotating machinery: magnetic accelerometers mounted on painted or curved bearing housings frequently suffer low signal-to-noise ratio (SNR) degradation that triggers false alarms, while black-box deep learning and cloud-dependent Large Language Model (LLM) assistants introduce uncalibrated uncertainty, hallucination risk, and network/API-key dependencies incompatible with air-gapped shop floors. This paper presents \textbf{OmniVibe-Core}, a deterministic, Zero-API, Zero-Web, and Zero-Secret open-source Python framework that executes a five-stage offline vibration diagnostic pipeline using only \texttt{NumPy}, \texttt{SciPy}, and \texttt{scikit-learn}. The architecture integrates: (1) a pre-diagnostic Signal Quality Gate blocking flatline, NaN/Inf, ADC clipping ($\pm 3.95\,\mathrm{g}$), and broadband noise ($\mathrm{SNR} < 12.0\,\mathrm{dB}$); (2) a $500\,\mathrm{Hz}$ Hann-windowed single-sided FFT, Hilbert analytic envelope demodulator, ISO velocity RMS integrator, and 26-dimensional physics-informed feature extractor; (3) an ISO 20816-3:2022 Zone A--D evaluator; (4) an unsupervised Isolation Forest + regularized Mahalanobis ensemble calibrated via Split Conformal Prediction ($\alpha = 0.05$) with Top-3 physical feature attribution (XAI); and (5) a deterministic static bearing Bill-of-Materials (BOM) and LOTO work-order generator. Across 300 six-scenario test waveforms, OmniVibe-Core achieves \textbf{99.33\%} end-to-end classification accuracy; across 500 Monte Carlo SNR trials ($0\text{--}35\,\mathrm{dB}$), the $12\,\mathrm{dB}$ gate blocks \textbf{100.0\%} of sub-$12\,\mathrm{dB}$ noise waveforms and suppresses empirical false positive rate from \textbf{100.0\%} (ungated) to \textbf{0.0\%} (low-SNR) and \textbf{1.2\%} (clean passband, $\le \alpha = 5.0\%$); and per-window ($N=500$, $1.0\,\mathrm{s}$) mean latency is \textbf{14.94\,ms}, providing \textbf{66.9$\times$} real-time headroom.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Predictive Maintenance (PHM), Vibration Signal Processing, Signal Quality Gate, Hilbert Envelope Spectrum, ISO 20816-3, Conformal Prediction, Explainable AI (XAI), Deterministic Open-Source Software.
+
+\section{Introduction}
+Rotating machinery---including induction motors, CNC spindles, and centrifugal pumps---forms the operational backbone of small and medium-sized manufacturing enterprises (SMEs). Unexpected rolling-element bearing failure causes costly unplanned downtime, secondary shaft/housing damage, and operator safety hazards \cite{randall2011rolling,lei2020applications}. Despite rapid advances in vibration-based Prognostics and Health Management (PHM), real-world SME deployment remains constrained by three practical engineering bottlenecks:
+
+\begin{enumerate}
+  \item \textbf{Sensor Mounting Degradation and False Alarms:} Portable magnetic accelerometers attached to curved, painted, or oil-contaminated bearing housings frequently exhibit poor mechanical coupling or ambient impact interference from nearby presses and cranes. Without an explicit pre-diagnostic signal integrity gate, downstream machine learning classifiers misinterpret low-SNR broadband noise as severe mechanical faults, inducing alarm fatigue.
+  \item \textbf{Uncalibrated Black-Box Models:} Supervised deep neural networks require large labeled fault datasets rarely available in SMEs, offer no finite-sample false positive rate (FPR) guarantee, and provide opaque predictions that maintenance technicians cannot cross-check against physical quantities such as RMS velocity or characteristic bearing fault frequencies \cite{smith2015cwru}.
+  \item \textbf{Cloud, API-Key, and LLM Hallucination Dependencies:} Modern AI maintenance prototypes often rely on remote LLM APIs, web servers, or vector databases. Air-gapped factory networks prohibit external API calls, and generative LLMs risk hallucinating incorrect bearing designations, grease quantities, or Lockout/Tagout (LOTO) safety steps.
+\end{enumerate}
+
+To resolve these limitations, this paper introduces \textbf{OmniVibe-Core} (\texttt{omnivibe-core}), a lightweight, strictly typed, 100\% offline Python package designed around four core contributions:
+\begin{itemize}
+  \item \textbf{C1 (Execution-Boundary Signal Quality Gate):} A deterministic pre-diagnostic gate combining NaN/Inf integrity, flatline detection, ADC saturation checks, and an unbiased exponential-median spectral SNR estimator ($\mathrm{SNR} \ge 12.0\,\mathrm{dB}$).
+  \item \textbf{C2 (26D Physics-Informed DSP \& ISO 20816-3 Compliance):} Unified $500\,\mathrm{Hz}$ single-sided Hann FFT, Hilbert analytic envelope demodulation, frequency-domain velocity RMS integration ($10\,\mathrm{Hz}$--Nyquist), and full ISO 20816-3:2022 Group 1/2 $\times$ Rigid/Flexible Zone A--D mapping.
+  \item \textbf{C3 (Distribution-Free Conformal False-Alarm Control \& XAI):} An unsupervised Isolation Forest + regularized Mahalanobis ensemble calibrated via Split Conformal Prediction ($\alpha = 0.05$) guaranteeing $\mathbb{P}(\text{false alarm} \mid H_0) \le \alpha$, paired with deterministic Top-$K$ standardized physical feature attribution.
+  \item \textbf{C4 (Zero-API Reproducible Artifact):} Complete packaging via PEP 621 (\texttt{pip install -e .}), built-in synthetic waveform simulator, offline static SKF BOM/LOTO generator, \texttt{omnivibe-diag} CLI, 18 automated unit/integration tests, and reproducible benchmark scripts.
+\end{itemize}
+
+\section{System Architecture and Mathematical Formulation}
+
+Fig.~\ref{fig:arch} illustrates the end-to-end five-stage deterministic architecture of OmniVibe-Core. Every stage validates physical and numerical boundary invariants prior to passing immutable dataclass outputs downstream.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_architecture.pdf}
+  \caption{End-to-end five-stage deterministic Zero-API PHM architecture of OmniVibe-Core. Corrupted or low-SNR acquisitions are intercepted at Stage~1 before reaching DSP and Conformal ML inference.}
+  \label{fig:arch}
+\end{figure}
+
+\subsection{Stage 1: Pre-Diagnostic Signal Quality Gate}
+Given a raw discrete-time acceleration waveform $x[n] \in \mathbb{R}^N$ sampled at $f_s > 0$ (default $500\,\mathrm{Hz}$), Stage~1 enforces four sequential checks:
+\begin{enumerate}
+  \item \textbf{Finite Integrity:} Rejects as \texttt{SENSOR\_FAULT} if $N < 64$ or the fraction of non-finite samples (NaN/Inf) exceeds $\tau_{\text{nan}} = 0.0$.
+  \item \textbf{Flatline Detection:} Let $x_{\text{ac}}[n] = x[n] - \bar{x}$. Rejects as \texttt{FLATLINE} if $\sigma(x_{\text{ac}}) < 10^{-5}\,\mathrm{g}$ or $\max_n |x_{\text{ac}}[n]| < 10^{-6}\,\mathrm{g}$.
+  \item \textbf{ADC Saturation / Clipping:} For $\pm 4\,\mathrm{g}$ MEMS accelerometers, rejects as \texttt{CLIPPING} if $\frac{1}{N}\sum_{n=0}^{N-1} \mathbb{I}(|x[n]| \ge 3.95\,\mathrm{g}) > 0.02$.
+  \item \textbf{Spectral SNR Threshold ($\ge 12.0\,\mathrm{dB}$):} Let $P[k] = |\mathcal{F}\{w[n] x_{\text{ac}}[n]\}[k]|^2$ denote the one-sided Hann-windowed power spectrum across $M$ non-DC bins ($k = 1, \dots, M$). Under broadband complex Gaussian noise, bin powers follow an exponential distribution with $\operatorname{median}(P) = \mu_{\text{noise}} \ln 2$. The noise power and spectral SNR are estimated without arbitrary calibration offsets as:
+  \begin{equation}
+    \hat{P}_{\text{noise}} = \frac{\operatorname{median}_{1 \le k \le M}(P[k])}{\ln 2} \cdot M, \qquad
+    \mathrm{SNR}_{\mathrm{dB}} = 10 \log_{10}\!\left(\frac{\max\!\left(\sum_{k=1}^{M} P[k] - \hat{P}_{\text{noise}},\, 0\right)}{\hat{P}_{\text{noise}}}\right).
+    \label{eq:snr}
+  \end{equation}
+  Any waveform with $\mathrm{SNR}_{\mathrm{dB}} < 12.0\,\mathrm{dB}$ is rejected as \texttt{LOW\_SNR} (\texttt{NOISE\_REJECTED}).
+\end{enumerate}
+
+\subsection{Stage 2: DSP Engine and 26D Physics-Informed Feature Extraction}
+Waveforms passing Stage~1 undergo single-sided Hann-windowed FFT with coherent gain normalization $A[k] = \frac{2}{\sum_n w[n]} |\mathcal{F}\{w[n] x_{\text{ac}}[n]\}[k]|$, Hilbert analytic envelope demodulation \cite{randall2011rolling}:
+\begin{equation}
+  z(t) = x_{\text{ac}}(t) + j\,\mathcal{H}\{x_{\text{ac}}(t)\}, \qquad e(t) = |z(t)|,
+  \label{eq:hilbert}
+\end{equation}
+and Parseval-consistent frequency-domain integration from acceleration ($\mathrm{g}$) to ISO 20816-3 broadband vibration velocity ($\mathrm{mm/s\ RMS}$) over $f \in [10\,\mathrm{Hz},\, \min(1000\,\mathrm{Hz}, f_s/2)]$:
+\begin{equation}
+  v_{\mathrm{RMS}} = \sqrt{\frac{1}{2} \sum_{f \in [10,\, f_{\max}]} \left(\frac{A_{\text{peak}}(f)\cdot 9806.65}{2\pi f}\right)^2}.
+  \label{eq:vel_rms}
+\end{equation}
+
+For a rolling-element bearing with $N_b$ balls, ball diameter $B_d$, pitch diameter $P_d$, contact angle $\theta$, and shaft rotational frequency $f_r = \mathrm{RPM}/60$ (default SKF 6205: $N_b=9$, $B_d=7.94\,\mathrm{mm}$, $P_d=39.04\,\mathrm{mm}$, $\theta=0^\circ$), characteristic fault frequencies are computed kinematically:
+\begin{equation}
+  \mathrm{BPFO} = \frac{N_b}{2} f_r \left(1 - \frac{B_d}{P_d}\cos\theta\right), \quad
+  \mathrm{BPFI} = \frac{N_b}{2} f_r \left(1 + \frac{B_d}{P_d}\cos\theta\right), \quad
+  \mathrm{BSF} = \frac{P_d}{2 B_d} f_r \left(1 - \left(\frac{B_d}{P_d}\cos\theta\right)^2\right), \quad
+  \mathrm{FTF} = \frac{f_r}{2} \left(1 - \frac{B_d}{P_d}\cos\theta\right).
+  \label{eq:bearing_freq}
+\end{equation}
+
+Table~\ref{tab:features26d} summarizes the complete 26-dimensional physics-informed feature vector $\mathbf{f} \in \mathbb{R}^{26}$ extracted from each window.
+
+\begin{table}[htbp]
+  \centering
+  \caption{26-Dimensional Physics-Informed Feature Vector (\texttt{FEATURE\_NAMES\_26D})}
+  \label{tab:features26d}
+  \small
+  \begin{tabular}{@{}llcl@{}}
+    \toprule
+    \textbf{Domain} & \textbf{Feature Symbols / Names} & \textbf{Dim} & \textbf{Physical Interpretation} \\
+    \midrule
+    Time Domain & \texttt{rms\_g}, \texttt{peak\_g}, \texttt{crest\_factor}, \texttt{kurtosis}, \texttt{skewness} & 5 & Broadband energy, impulsiveness, asymmetry \\
+    Frequency Domain & \texttt{fft\_peak\_1} $\dots$ \texttt{fft\_peak\_10}, \texttt{spectral\_entropy} & 11 & Dominant harmonic energy \& spectral dispersion \\
+    Hilbert Envelope & \texttt{envelope\_rms}, \texttt{envelope\_kurtosis} & 2 & Demodulated bearing impact energy \& sharpness \\
+    Fault Amplitudes & \texttt{bpfo\_env\_amp}, \texttt{bpfi\_env\_amp}, \texttt{bsf\_env\_amp}, \texttt{ftf\_env\_amp} & 4 & Peak envelope FFT within $\pm 3\,\mathrm{Hz}$ of fault freqs \\
+    Fault Ratios & \texttt{bpfo\_env\_ratio} $\dots$ \texttt{ftf\_env\_ratio} & 4 & Fault amplitudes normalized by \texttt{envelope\_rms} \\
+    \midrule
+    \textbf{Total} & \textbf{Combined Feature Vector} $\mathbf{f} \in \mathbb{R}^{26}$ & \textbf{26} & \textbf{Deterministic input to Stage 4 AI engine} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Stage 3: ISO 20816-3:2022 Severity Evaluation}
+Broadband velocity RMS $v_{\mathrm{RMS}}$ is deterministically classified into ISO 20816-3:2022 Zones A--D \cite{iso20816_3_2022} across machine power classes and foundation stiffness types (Table~\ref{tab:iso}).
+
+\begin{table}[htbp]
+  \centering
+  \caption{ISO 20816-3:2022 Broadband Velocity RMS Thresholds ($\mathrm{mm/s}$) Implemented in \texttt{iso20816.py}}
+  \label{tab:iso}
+  \small
+  \begin{tabular}{@{}llcccc@{}}
+    \toprule
+    \textbf{Machine Group} & \textbf{Foundation} & \textbf{Zone A (Normal)} & \textbf{Zone B (Satisfactory)} & \textbf{Zone C (Warning)} & \textbf{Zone D (Critical)} \\
+    \midrule
+    Group 2 ($15\text{--}300\,\mathrm{kW}$) & Rigid & $\le 1.4$ & $1.4\text{--}2.8$ & $2.8\text{--}4.5$ & $> 4.5$ \\
+    Group 2 ($15\text{--}300\,\mathrm{kW}$) & Flexible & $\le 2.3$ & $2.3\text{--}4.5$ & $4.5\text{--}7.1$ & $> 7.1$ \\
+    Group 1 ($> 300\,\mathrm{kW}$) & Rigid & $\le 2.3$ & $2.3\text{--}4.5$ & $4.5\text{--}7.1$ & $> 7.1$ \\
+    Group 1 ($> 300\,\mathrm{kW}$) & Flexible & $\le 3.5$ & $3.5\text{--}7.1$ & $7.1\text{--}11.0$ & $> 11.0$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Stage 4: Conformal Anomaly Detection and XAI Attribution}
+Given standardized healthy baseline features $\tilde{\mathbf{f}} = (\mathbf{f} - \boldsymbol{\mu}_0) \oslash \boldsymbol{\sigma}_0$, OmniVibe-Core combines an Isolation Forest \cite{liu2008isolation} ($200$ trees) with a Tikhonov-regularized Mahalanobis distance ($\boldsymbol{\Sigma}_{\text{reg}} = \boldsymbol{\Sigma} + 10^{-3}\mathbf{I}$):
+\begin{equation}
+  d_M(\tilde{\mathbf{f}}) = \sqrt{(\tilde{\mathbf{f}} - \bar{\boldsymbol{\mu}})^\top \boldsymbol{\Sigma}_{\text{reg}}^{+} (\tilde{\mathbf{f}} - \bar{\boldsymbol{\mu}})}, \qquad
+  s(\mathbf{f}) = \frac{1}{2}\frac{d_M(\tilde{\mathbf{f}}) - \mu_M}{\sigma_M} + \frac{1}{2}\frac{s_{\mathrm{IF}}(\tilde{\mathbf{f}}) - \mu_{\mathrm{IF}}}{\sigma_{\mathrm{IF}}}.
+  \label{eq:ensemble}
+\end{equation}
+To guarantee distribution-free false-alarm control without parametric assumptions, Split Conformal Prediction \cite{vovk2005algorithmic,angelopoulos2021gentle} computes nonconformity scores $\{s_i\}_{i=1}^{n_{\text{cal}}}$ on a held-out healthy calibration fold (25\% split) and sets the finite-sample quantile threshold:
+\begin{equation}
+  \hat{q}_{1-\alpha} = \operatorname{Quantile}\!\left(\{s_i\}_{i=1}^{n_{\text{cal}}},\; \min\!\left(\frac{\lceil (n_{\text{cal}} + 1)(1 - \alpha)\rceil}{n_{\text{cal}}},\, 1\right)\right), \qquad
+  \mathbb{P}\!\left(s(\mathbf{f}_{\text{new}}) > \hat{q}_{1-\alpha} \;\middle|\; H_0\right) \le \alpha.
+  \label{eq:conformal}
+\end{equation}
+For operator explainability (XAI), per-feature attribution share is computed deterministically from standardized deviations $z_j = (f_j - \mu_{0,j}) / \sigma_{0,j}$:
+\begin{equation}
+  \mathrm{Share}_j(\%) = \frac{|z_j|}{\sum_{m=1}^{26} |z_m| + \epsilon} \times 100\%,
+  \label{eq:xai}
+\end{equation}
+returning the Top-3 contributing physical features alongside baseline means and signed $z$-scores.
+
+\subsection{Stage 5: Offline Deterministic Maintenance BOM Generation}
+To eliminate LLM hallucination and external API dependencies, Stage~5 maps the diagnosed fault class (\texttt{OUTER\_RACE}, \texttt{INNER\_RACE}, \texttt{BALL}, \texttt{UNBALANCE\_LOOSENESS}, \texttt{HYDRAULIC\_CAVITATION}, \texttt{NORMAL}, \texttt{SENSOR\_FAULT}, \texttt{NOISE\_REJECTED}) against an embedded static SKF maintenance catalog \cite{iso15243_2017}, outputting exact part numbers (e.g., \texttt{SKF 6205-2RSH}), ERP codes, NLGI \#2 lithium grease quantities ($15.0\,\mathrm{g}$), required tooling, and mandatory LOTO safety checklists in JSON, plain-text, or optional ReportLab PDF formats.
+
+\section{Experimental Validation and Quantitative Benchmarks}
+All benchmarks were executed directly on \texttt{omnivibe-core v1.0.0} (Python 3.12.8, Windows 11, deterministic RNG seeds) via the reproducible script \texttt{paper/generate\_figures.py}.
+
+\subsection{Experiment 1: Six-Scenario Pipeline Accuracy and Gate Blocking ($N=300$)}
+Fifty independent seeded waveforms ($f_s = 500\,\mathrm{Hz}$, $2.0\,\mathrm{s}$, $1800\,\mathrm{RPM}$) were evaluated for each of six operational and fault scenarios (300 waveforms total). Fig.~\ref{fig:dsp} compares time-domain, FFT velocity, and Hilbert envelope responses between normal ($30\,\mathrm{Hz}$) and outer-race fault ($120\,\mathrm{Hz}$ impact modulation) waveforms, and Table~\ref{tab:exp1} reports quantitative accuracy across all six scenarios. Overall end-to-end classification accuracy reached \textbf{99.33\%} (298/300), with \textbf{100.0\%} fault detection on both outer-race and inner-race defects and \textbf{100.0\%} pre-gate interception of noise, flatline, and clipped sensor faults. The 4.0\% false-alarm rate on normal waveforms (2/50) directly aligns with the theoretical Split Conformal upper bound $\alpha = 5.0\%$.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/fig2_time_fft_envelope.pdf}
+  \caption{Deterministic DSP comparison between healthy $30\,\mathrm{Hz}$ operation and $120\,\mathrm{Hz}$ outer-race bearing fault: (a) time-domain acceleration waveform, (b) single-sided Hann FFT velocity spectrum with ISO 20816-3 Group~2 Rigid thresholds, and (c) Hilbert analytic envelope spectrum.}
+  \label{fig:dsp}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Experiment 1: Six-Scenario End-to-End Pipeline Benchmark ($N=50$ per Scenario, Total $N=300$)}
+  \label{tab:exp1}
+  \small
+  \begin{tabular}{@{}lcccccc@{}}
+    \toprule
+    \textbf{Scenario} & \textbf{Expected Output} & \textbf{Gate Pass (\%)} & \textbf{Accuracy (\%)} & \textbf{Mean SNR (dB)} & \textbf{Vel. RMS (mm/s)} & \textbf{ISO Zone} \\
+    \midrule
+    Normal ($30\,\mathrm{Hz}$) & \texttt{NORMAL} & 100.0 & 96.0 & 25.09 & 0.740 & Zone A \\
+    Outer-Race ($120\,\mathrm{Hz}$) & \texttt{OUTER\_RACE} & 100.0 & 100.0 & 34.98 & 6.940 & Zone D \\
+    Inner-Race ($162.8\,\mathrm{Hz}$) & \texttt{INNER\_RACE} & 100.0 & 100.0 & 32.55 & 4.205 & Zone C \\
+    Low-SNR Noise & \texttt{NOISE\_REJECTED} & 0.0 & 100.0 & $-9.82$ & --- & Blocked \\
+    Sensor Flatline & \texttt{SENSOR\_FAULT} & 0.0 & 100.0 & $-10.00$ & --- & Blocked \\
+    ADC Clipping ($\pm 4\,\mathrm{g}$) & \texttt{SENSOR\_FAULT} & 0.0 & 100.0 & 60.00 & --- & Blocked \\
+    \midrule
+    \textbf{Overall ($N=300$)} & --- & --- & \textbf{99.33} & --- & --- & --- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Experiment 2: SNR Sweep and Conformal False-Alarm Control ($N=500$ Monte Carlo)}
+Healthy $30\,\mathrm{Hz}$ signals were injected with additive Gaussian noise across 10 SNR levels ($0\text{--}35\,\mathrm{dB}$, 50 trials/level = 500 trials) to evaluate the synergy between the $12.0\,\mathrm{dB}$ Quality Gate and Conformal Prediction ($\alpha = 0.05$, calibrated threshold $\hat{q}_{0.95} = 3.1049$). As shown in Fig.~\ref{fig:snr}:
+\begin{itemize}
+  \item For sub-$12\,\mathrm{dB}$ signals ($0, 4, 8, 10\,\mathrm{dB}$), the ungated detector suffered \textbf{100.0\%} false positive rate, whereas the $12\,\mathrm{dB}$ Quality Gate blocked \textbf{100.0\%} of corrupted acquisitions, reducing empirical low-SNR FPR to \textbf{0.0\%}.
+  \item Across the clean post-gate operating passband ($14\text{--}35\,\mathrm{dB}$), mean empirical gated FPR was \textbf{1.2\%} ($0.0\%$ at $\ge 18\,\mathrm{dB}$), strictly satisfying the Conformal guarantee $\mathrm{FPR} \le 5.0\%$.
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig3_snr_gate_conformal.pdf}
+  \caption{Monte Carlo SNR sweep ($0\text{--}35\,\mathrm{dB}$, $N=500$ trials): (a) sharp transition of the $12.0\,\mathrm{dB}$ Signal Quality Gate; (b) empirical FPR without gate versus with $12\,\mathrm{dB}$ Gate + Split Conformal Prediction ($\alpha=0.05$).}
+  \label{fig:snr}
+\end{figure}
+
+\subsection{Experiment 3: Single-Window Latency and XAI Attribution}
+Computational latency was measured over $200$ timed executions on $1.0\,\mathrm{s}$ windows ($N=500$ samples at $f_s = 500\,\mathrm{Hz}$). Table~\ref{tab:latency} shows that Stage~1--3 and Stage~5 each execute in under $2.3\,\mathrm{ms}$, while Stage~4 (200-tree Isolation Forest + Mahalanobis + XAI) dominates at $12.36\,\mathrm{ms}$ mean. Total end-to-end mean latency is \textbf{14.94\,ms} ($p_{95} = 21.71\,\mathrm{ms}$), consuming only \textbf{1.49\%} CPU duty cycle and delivering \textbf{66.9$\times$} real-time headroom. Fig.~\ref{fig:xai} visualizes the Top-5 XAI feature attributions and logarithmic Conformal score separation between normal ($0.67$) and faulty ($> 2.6 \times 10^4$) conditions relative to $\hat{q}_{0.95} = 6.06$.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Experiment 3: Per-Stage Single-Window Latency ($N=500$ Samples, $1000\,\mathrm{ms}$ Budget, 200 Runs)}
+  \label{tab:latency}
+  \small
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    \textbf{Pipeline Stage} & \textbf{Mean (ms)} & \textbf{Std (ms)} & \textbf{P95 (ms)} & \textbf{P99 (ms)} \\
+    \midrule
+    Stage 1: Signal Quality Gate & 0.275 & 0.094 & 0.450 & 0.638 \\
+    Stage 2: DSP \& 26D Feature Extraction & 2.247 & 0.672 & 3.459 & 4.592 \\
+    Stage 3: ISO 20816-3 Evaluator & 0.012 & 0.006 & 0.018 & 0.030 \\
+    Stage 4: Conformal AI \& Top-3 XAI & 12.359 & 3.451 & 18.575 & 27.841 \\
+    Stage 5: Offline Static BOM Generator & 0.051 & 0.015 & 0.071 & 0.108 \\
+    \midrule
+    \textbf{End-to-End Total} & \textbf{14.944} & \textbf{3.873} & \textbf{21.708} & \textbf{31.228} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig4_xai_attribution.pdf}
+  \caption{Explainable AI (XAI) physical attribution and Conformal decision boundary: (a) Outer-race fault Top-5 features, (b) Inner-race fault Top-5 features, and (c) log-scale ensemble anomaly scores relative to Conformal threshold $\hat{q}_{0.95}=6.06$.}
+  \label{fig:xai}
+\end{figure}
+
+\section{Discussion, Threats to Validity, and Conclusion}
+\subsection{Edge Deployment and Wireless Burst Scalability}
+Because end-to-end processing requires only $14.94\,\mathrm{ms}$ per $1.0\,\mathrm{s}$ window with zero external network calls, OmniVibe-Core can run natively on industrial PCs, Raspberry Pi gateways, or edge nodes connected to USB-serial DAQ hardware (e.g., MPU-6050 / IEPE ADC) or duty-cycled BLE/Wi-Fi burst-transfer smart sensors.
+
+\subsection{Threats to Validity and Limitations}
+\begin{itemize}
+  \item \textbf{Bandwidth Ceiling at $f_s = 500\,\mathrm{Hz}$:} The default $500\,\mathrm{Hz}$ sampling rate ($250\,\mathrm{Hz}$ Nyquist) resolves fundamental bearing fault frequencies (BPFO/BPFI/BSF/FTF at $1800\,\mathrm{RPM}$) and ISO 20816-3 velocity bands, but high-frequency structural resonances or gear-mesh harmonics ($> 250\,\mathrm{Hz}$) require higher-rate DAQ ($f_s \ge 12\,\mathrm{kHz}$), which the library natively supports via the configurable \texttt{fs} parameter.
+  \item \textbf{Synthetic vs.\ Field Distribution Shift:} The built-in synthetic benchmark validates deterministic mathematical correctness and SNR gating, but real factory machines exhibit variable load and speed regimes. Production deployments should invoke \texttt{VibrationAnalyzer.fit\_baseline()} on site-recorded healthy waveforms to preserve exchangeability for Conformal guarantees.
+\end{itemize}
+
+\subsection{Conclusion and Reproducibility}
+OmniVibe-Core demonstrates that deterministic signal quality gating, physics-informed DSP, ISO 20816-3 compliance, distribution-free Conformal anomaly detection, and hallucination-free offline BOM generation can be unified into a single lightweight Python library without cloud or API dependencies. All source code, 18 automated tests, benchmark scripts, and figures are openly archived under the MIT License at \texttt{https://github.com/khg7295-dev/omnivibe-core} for Zenodo DOI archiving and full reproducibility.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

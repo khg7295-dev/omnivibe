@@ -145,6 +145,45 @@ Sample output of `omnivibe-diag --demo fault`:
 
 ---
 
+## Technical Preprint & Quantitative Benchmarks
+
+A Zenodo/arXiv-ready technical preprint with full mathematical derivations, reproducible benchmarks, and 300 DPI publication figures is included in `paper/`:
+
+- **Preprint PDF:** [paper/omnivibe_preprint.pdf](paper/omnivibe_preprint.pdf) (6 pages, visually verified)
+- **LaTeX Source & BibTeX:** [paper/omnivibe_preprint.tex](paper/omnivibe_preprint.tex) | [paper/references.bib](paper/references.bib)
+- **Reproducible Benchmark & Figure Script:** [paper/generate_figures.py](paper/generate_figures.py) → [paper/benchmark_results.json](paper/benchmark_results.json)
+- **300 DPI Figures (Vector PDF + PNG):**
+  - [Fig. 1: End-to-End 5-Stage PHM Architecture](paper/figures/fig1_architecture.png)
+  - [Fig. 2: Normal vs. Outer-Race Fault Time / FFT Velocity / Hilbert Envelope](paper/figures/fig2_time_fft_envelope.png)
+  - [Fig. 3: SNR 12 dB Gate Response & Conformal FPR Suppression (N=500 MC)](paper/figures/fig3_snr_gate_conformal.png)
+  - [Fig. 4: Top-5 Physical XAI Feature Attribution & Conformal Decision Boundary](paper/figures/fig4_xai_attribution.png)
+
+| Benchmark | Protocol | Measured Result |
+|---|---|---|
+| Six-Scenario End-to-End Accuracy | $N=300$ waveforms (6 scenarios $\times$ 50 seeds) | **99.33%** (100% fault recall & sensor-fault blocking) |
+| Sub-12 dB Noise Interception | $N=500$ Monte Carlo SNR sweep ($0\text{–}35\text{ dB}$) | **100.0%** blocked; FPR reduced **100.0% → 0.0%** |
+| Clean Passband Conformal FPR | $14\text{–}35\text{ dB}$ gated passband ($\alpha=0.05$) | **1.2%** mean FPR ($0.0\%$ at $\ge 18\text{ dB}$, $\le 5.0\%$) |
+| Single-Window Latency | $N=500$ samples ($1.0\text{ s}$ @ $500\text{ Hz}$, 200 runs) | **14.94 ms** mean (`P95=21.71 ms`, **66.9×** headroom) |
+
+---
+
+## Citation
+
+If you use `omnivibe-core` in academic research or industrial PHM benchmarking, please cite:
+
+```bibtex
+@misc{kim2026omnivibecore,
+  author       = {Kim, Hyeongi},
+  title        = {{OmniVibe-Core}: A Deterministic, Zero-API Framework for Real-Time Vibration Diagnostics Combining SNR Quality Gating, Envelope Spectrum Analysis, ISO 20816-3 Evaluation, and Conformal Anomaly Detection},
+  year         = {2026},
+  publisher    = {Zenodo},
+  version      = {v1.0.0},
+  url          = {https://github.com/khg7295-dev/omnivibe-core}
+}
+```
+
+---
+
 ## Threats to Validity & Limitations
 
 - **Sampling Bandwidth:** At the default $f_s = 500\text{ Hz}$ (Nyquist $250\text{ Hz}$), fundamental bearing fault frequencies (BPFO/BPFI/BSF/FTF at 1800 RPM) are fully observable, while high-frequency structural resonances ($> 250\text{ Hz}$) require higher-rate DAQ (e.g., $f_s \ge 12\text{ kHz}$, supported via the `fs` parameter).

@@ -26,8 +26,10 @@ htmlcov/
 *.key
 *.pem
 
-# Generated local artifacts
+# Generated local artifacts (keep paper preprint & publication figures tracked)
 *.pdf
+!paper/omnivibe_preprint.pdf
+!paper/figures/*.pdf
 *.log
 .DS_Store
 Thumbs.db
