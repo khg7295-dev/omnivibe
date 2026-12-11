@@ -1,0 +1,81 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "omnivibe-core"
+version = "1.0.0"
+description = "Deterministic vibration signal processing, ISO 20816-3 evaluation, and conformal anomaly detection engine for industrial PHM (Zero-API / Zero-Web / Zero-Secret)."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [
+    { name = "Hyeongi Kim (khg7295-dev)" },
+]
+maintainers = [
+    { name = "Hyeongi Kim (khg7295-dev)" },
+]
+keywords = [
+    "phm",
+    "predictive-maintenance",
+    "vibration-analysis",
+    "signal-processing",
+    "iso-20816",
+    "conformal-prediction",
+    "anomaly-detection",
+    "hilbert-envelope",
+    "bearing-fault-diagnosis",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Manufacturing",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Typing :: Typed",
+]
+dependencies = [
+    "numpy>=1.24.0",
+    "scipy>=1.10.0",
+    "scikit-learn>=1.3.0",
+]
+
+[project.optional-dependencies]
+pdf = [
+    "reportlab>=4.0.0",
+]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.4.0",
+]
+
+[project.scripts]
+omnivibe-diag = "omnivibe.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/khg7295-dev/omnivibe-core"
+Repository = "https://github.com/khg7295-dev/omnivibe-core"
+Issues = "https://github.com/khg7295-dev/omnivibe-core/issues"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+omnivibe = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
