@@ -23,7 +23,7 @@
   \textbf{Hyeongi Kim}\\
   Department of Mechanical Engineering, Smart Manufacturing Convergence Track\\
   National Changwon University, Changwon, Republic of Korea\\
-  \texttt{GitHub: https://github.com/khg7295-dev/omnivibe-core}
+  \texttt{GitHub: https://github.com/khg7295-dev/omnivibe}
 }
 
 \date{December 2026}
@@ -46,7 +46,7 @@ Rotating machinery---including induction motors, CNC spindles, and centrifugal p
   \item \textbf{Cloud, API-Key, and LLM Hallucination Dependencies:} Modern AI maintenance prototypes often rely on remote LLM APIs, web servers, or vector databases. Air-gapped factory networks prohibit external API calls, and generative LLMs risk hallucinating incorrect bearing designations, grease quantities, or Lockout/Tagout (LOTO) safety steps.
 \end{enumerate}
 
-To resolve these limitations, this paper introduces \textbf{OmniVibe-Core} (\texttt{omnivibe-core}), a lightweight, strictly typed, 100\% offline Python package designed around four core contributions:
+To resolve these limitations, this paper introduces \textbf{OmniVibe-Core} (\texttt{omnivibe}), a lightweight, strictly typed, 100\% offline Python package designed around four core contributions:
 \begin{itemize}
   \item \textbf{C1 (Execution-Boundary Signal Quality Gate):} A deterministic pre-diagnostic gate combining NaN/Inf integrity, flatline detection, ADC saturation checks, and an unbiased exponential-median spectral SNR estimator ($\mathrm{SNR} \ge 12.0\,\mathrm{dB}$).
   \item \textbf{C2 (26D Physics-Informed DSP \& ISO 20816-3 Compliance):} Unified $500\,\mathrm{Hz}$ single-sided Hann FFT, Hilbert analytic envelope demodulation, frequency-domain velocity RMS integration ($10\,\mathrm{Hz}$--Nyquist), and full ISO 20816-3:2022 Group 1/2 $\times$ Rigid/Flexible Zone A--D mapping.
@@ -167,7 +167,7 @@ returning the Top-3 contributing physical features alongside baseline means and 
 To eliminate LLM hallucination and external API dependencies, Stage~5 maps the diagnosed fault class (\texttt{OUTER\_RACE}, \texttt{INNER\_RACE}, \texttt{BALL}, \texttt{UNBALANCE\_LOOSENESS}, \texttt{HYDRAULIC\_CAVITATION}, \texttt{NORMAL}, \texttt{SENSOR\_FAULT}, \texttt{NOISE\_REJECTED}) against an embedded static SKF maintenance catalog \cite{iso15243_2017}, outputting exact part numbers (e.g., \texttt{SKF 6205-2RSH}), ERP codes, NLGI \#2 lithium grease quantities ($15.0\,\mathrm{g}$), required tooling, and mandatory LOTO safety checklists in JSON, plain-text, or optional ReportLab PDF formats.
 
 \section{Experimental Validation and Quantitative Benchmarks}
-All benchmarks were executed directly on \texttt{omnivibe-core v1.0.0} (Python 3.12.8, Windows 11, deterministic RNG seeds) via the reproducible script \texttt{paper/generate\_figures.py}.
+All benchmarks were executed directly on \texttt{omnivibe v1.0.0} (Python 3.12.8, Windows 11, deterministic RNG seeds) via the reproducible script \texttt{paper/generate\_figures.py}.
 
 \subsection{Experiment 1: Six-Scenario Pipeline Accuracy and Gate Blocking ($N=300$)}
 Fifty independent seeded waveforms ($f_s = 500\,\mathrm{Hz}$, $2.0\,\mathrm{s}$, $1800\,\mathrm{RPM}$) were evaluated for each of six operational and fault scenarios (300 waveforms total). Fig.~\ref{fig:dsp} compares time-domain, FFT velocity, and Hilbert envelope responses between normal ($30\,\mathrm{Hz}$) and outer-race fault ($120\,\mathrm{Hz}$ impact modulation) waveforms, and Table~\ref{tab:exp1} reports quantitative accuracy across all six scenarios. Overall end-to-end classification accuracy reached \textbf{99.33\%} (298/300), with \textbf{100.0\%} fault detection on both outer-race and inner-race defects and \textbf{100.0\%} pre-gate interception of noise, flatline, and clipped sensor faults. The 4.0\% false-alarm rate on normal waveforms (2/50) directly aligns with the theoretical Split Conformal upper bound $\alpha = 5.0\%$.
@@ -255,7 +255,7 @@ Because end-to-end processing requires only $14.94\,\mathrm{ms}$ per $1.0\,\math
 \end{itemize}
 
 \subsection{Conclusion and Reproducibility}
-OmniVibe-Core demonstrates that deterministic signal quality gating, physics-informed DSP, ISO 20816-3 compliance, distribution-free Conformal anomaly detection, and hallucination-free offline BOM generation can be unified into a single lightweight Python library without cloud or API dependencies. All source code, 18 automated tests, benchmark scripts, and figures are openly archived under the MIT License at \texttt{https://github.com/khg7295-dev/omnivibe-core} for Zenodo DOI archiving and full reproducibility.
+OmniVibe-Core demonstrates that deterministic signal quality gating, physics-informed DSP, ISO 20816-3 compliance, distribution-free Conformal anomaly detection, and hallucination-free offline BOM generation can be unified into a single lightweight Python library without cloud or API dependencies. All source code, 18 automated tests, benchmark scripts, and figures are openly archived under the MIT License at \texttt{https://github.com/khg7295-dev/omnivibe} for Zenodo DOI archiving and full reproducibility.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}

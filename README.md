@@ -1,8 +1,8 @@
-# OmniVibe Core (`omnivibe-core`)
+# OmniVibe (`omnivibe`)
 
 Deterministic, **Zero-API / Zero-Web / Zero-Secret** industrial vibration signal processing, ISO 20816-3 severity evaluation, and Conformal Prediction anomaly detection library for Prognostics and Health Management (PHM).
 
-> **한국어 요약:** `omnivibe-core`는 외부 LLM API, 웹 대시보드, 비밀키(`.env`) 없이 `numpy`, `scipy`, `scikit-learn`만으로 100% 로컬 오프라인 환경에서 동작하는 산업용 진동 예지보전(PHM) 코어 엔진입니다. `pip install -e .` 직후 Python API 및 `omnivibe-diag` CLI로 즉시 검증할 수 있습니다.
+> **한국어 요약:** `omnivibe`는 외부 LLM API, 웹 대시보드, 비밀키(`.env`) 없이 `numpy`, `scipy`, `scikit-learn`만으로 100% 로컬 오프라인 환경에서 동작하는 산업용 진동 예지보전(PHM) 코어 엔진입니다. `pip install -e .` 직후 Python API 및 `omnivibe-diag` CLI로 즉시 검증할 수 있습니다.
 
 ---
 
@@ -169,16 +169,16 @@ A Zenodo/arXiv-ready technical preprint with full mathematical derivations, repr
 
 ## Citation
 
-If you use `omnivibe-core` in academic research or industrial PHM benchmarking, please cite:
+If you use `omnivibe` in academic research or industrial PHM benchmarking, please cite:
 
 ```bibtex
-@misc{kim2026omnivibecore,
+@misc{kim2026omnivibe,
   author       = {Kim, Hyeongi},
-  title        = {{OmniVibe-Core}: A Deterministic, Zero-API Framework for Real-Time Vibration Diagnostics Combining SNR Quality Gating, Envelope Spectrum Analysis, ISO 20816-3 Evaluation, and Conformal Anomaly Detection},
+  title        = {{OmniVibe}: A Deterministic, Zero-API Framework for Real-Time Vibration Diagnostics Combining SNR Quality Gating, Envelope Spectrum Analysis, ISO 20816-3 Evaluation, and Conformal Anomaly Detection},
   year         = {2026},
   publisher    = {Zenodo},
   version      = {v1.0.0},
-  url          = {https://github.com/khg7295-dev/omnivibe-core}
+  url          = {https://github.com/khg7295-dev/omnivibe}
 }
 ```
 

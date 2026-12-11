@@ -3,7 +3,7 @@ requires = ["setuptools>=68.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "omnivibe-core"
+name = "omnivibe"
 version = "1.0.0"
 description = "Deterministic vibration signal processing, ISO 20816-3 evaluation, and conformal anomaly detection engine for industrial PHM (Zero-API / Zero-Web / Zero-Secret)."
 readme = "README.md"
@@ -59,9 +59,9 @@ dev = [
 omnivibe-diag = "omnivibe.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/khg7295-dev/omnivibe-core"
-Repository = "https://github.com/khg7295-dev/omnivibe-core"
-Issues = "https://github.com/khg7295-dev/omnivibe-core/issues"
+Homepage = "https://github.com/khg7295-dev/omnivibe"
+Repository = "https://github.com/khg7295-dev/omnivibe"
+Issues = "https://github.com/khg7295-dev/omnivibe/issues"
 
 [tool.setuptools]
 package-dir = { "" = "src" }

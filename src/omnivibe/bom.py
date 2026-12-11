@@ -114,7 +114,7 @@ class WorkOrder:
         """Export the work order to a PDF file using optional ``reportlab``.
 
         Raises:
-            ImportError: If ``reportlab`` is not installed (install via ``pip install omnivibe-core[pdf]``).
+            ImportError: If ``reportlab`` is not installed (install via ``pip install omnivibe[pdf]``).
         """
         try:
             from reportlab.lib.pagesizes import A4
@@ -122,7 +122,7 @@ class WorkOrder:
         except ImportError as exc:
             raise ImportError(
                 "PDF export requires optional dependency 'reportlab'. "
-                "Install it with: pip install 'omnivibe-core[pdf]'"
+                "Install it with: pip install 'omnivibe[pdf]'"
             ) from exc
 
         path = Path(output_path)

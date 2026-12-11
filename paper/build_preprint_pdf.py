@@ -202,7 +202,7 @@ def build_pdf() -> None:
         "<b>Hyeongi Kim</b><br/>"
         "Department of Mechanical Engineering, Smart Manufacturing Convergence Track,<br/>"
         "National Changwon University, Changwon, Republic of Korea<br/>"
-        "<font name='Courier' size='8.5'>GitHub: https://github.com/khg7295-dev/omnivibe-core</font> &bull; December 2026",
+        "<font name='Courier' size='8.5'>GitHub: https://github.com/khg7295-dev/omnivibe</font> &bull; December 2026",
         s_author,
     ))
     story.append(HRFlowable(width="100%", thickness=0.8, color=colors.HexColor("#CCCCCC"), spaceAfter=8))
@@ -277,7 +277,7 @@ def build_pdf() -> None:
         s_bul,
     ))
     story.append(Paragraph(
-        "To bridge this gap, this work presents <b>OmniVibe-Core</b> (<font name='Courier' size='8.5'>omnivibe-core</font>), "
+        "To bridge this gap, this work presents <b>OmniVibe-Core</b> (<font name='Courier' size='8.5'>omnivibe</font>), "
         "a strictly typed, 100% offline scientific Python package contributing: (<b>C1</b>) an execution-boundary "
         "Signal Quality Gate (SNR &ge; 12.0 dB, flatline, NaN/Inf, ADC saturation); (<b>C2</b>) a 500 Hz "
         "deterministic DSP engine extracting 26 physics-informed features with ISO 20816-3:2022 Zone A&ndash;D "
@@ -420,7 +420,7 @@ def build_pdf() -> None:
     # Section 3: Experimental Validation
     story.append(Paragraph("3. Experimental Validation and Quantitative Benchmarks", s_h1))
     story.append(Paragraph(
-        "All experiments were executed directly on <font name='Courier' size='8.5'>omnivibe-core v1.0.0</font> "
+        "All experiments were executed directly on <font name='Courier' size='8.5'>omnivibe v1.0.0</font> "
         f"(Python {exp3['python_version']}, deterministic RNG seeds) via "
         "<font name='Courier' size='8.5'>paper/generate_figures.py</font>.",
         s_body,
@@ -556,7 +556,7 @@ def build_pdf() -> None:
         "DSP, ISO 20816-3 compliance, Split Conformal anomaly detection, and hallucination-free offline BOM "
         "generation in one deterministic Python package. All source code, 18 automated pytest checks, "
         "benchmark scripts, LaTeX source, and 300 DPI figures are released under the MIT License at "
-        "<font name='Courier' size='8.5'>https://github.com/khg7295-dev/omnivibe-core</font>.",
+        "<font name='Courier' size='8.5'>https://github.com/khg7295-dev/omnivibe</font>.",
         s_body,
     ))
 
